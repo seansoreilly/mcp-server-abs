@@ -133,6 +133,8 @@ describe('MCP server (stdio)', () => {
         const tool = tools[0];
 
         expect(tool.description).toContain('ABS dataset');
+        // It takes only a dataset id, so it must not promise filters.
+        expect(tool.description).not.toMatch(/filter/i);
         expect(tool.inputSchema).toMatchObject({
             type: 'object',
             required: ['datasetId'],
@@ -364,7 +366,9 @@ describe('MCP server (list_dataflows against a stub)', () => {
         expect(result.isError).toBeFalsy();
         const output = result.structuredContent as { count: number; dataflows: unknown[] };
         expect(output.count).toBe(FIXTURE_FLOW_COUNT);
-        expect(output.dataflows).toHaveLength(FIXTURE_FLOW_COUNT);
+        // The full list is about 2 MB, so the default is a short page.
+        expect(output.dataflows).toHaveLength(20);
+        expect(resultText(result).length).toBeLessThan(20_000);
     });
 
     it('reports each dataflow with the fields a caller needs', async () => {
@@ -388,6 +392,44 @@ describe('MCP server (list_dataflows against a stub)', () => {
         // `count` stays the full total so a caller knows the list was truncated.
         expect(output.dataflows).toHaveLength(5);
         expect(output.count).toBe(FIXTURE_FLOW_COUNT);
+    });
+
+    it('can still return every dataflow when the limit allows it', async () => {
+        const result = await callTool(client, 'list_dataflows', { limit: 5000 });
+        const output = result.structuredContent as { dataflows: unknown[] };
+
+        expect(output.dataflows).toHaveLength(FIXTURE_FLOW_COUNT);
+    });
+
+    it('searches, and counts every match rather than just the returned ones', async () => {
+        const result = await callTool(client, 'list_dataflows', {
+            search: 'labour force',
+            limit: 2,
+        });
+        const output = result.structuredContent as {
+            count: number;
+            dataflows: Array<{ name: string }>;
+        };
+
+        expect(result.isError).toBeFalsy();
+        expect(output.dataflows).toHaveLength(2);
+        expect(output.dataflows[0].name).toMatch(/labour force/i);
+        expect(output.count).toBeGreaterThan(2);
+        expect(output.count).toBeLessThan(FIXTURE_FLOW_COUNT);
+    });
+
+    it('returns an empty list, not an error, when nothing matches', async () => {
+        const result = await callTool(client, 'list_dataflows', { search: 'zzz-no-such-data' });
+
+        expect(result.isError).toBeFalsy();
+        expect(result.structuredContent).toEqual({ count: 0, dataflows: [] });
+    });
+
+    it('reports a search of the wrong type as a tool execution error', async () => {
+        const result = await callTool(client, 'list_dataflows', { search: 42 });
+
+        expect(result.isError).toBe(true);
+        expect(resultText(result)).toMatch(/search must be a string/);
     });
 });
 
