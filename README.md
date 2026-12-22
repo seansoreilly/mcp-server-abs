@@ -1,6 +1,74 @@
 # ABS MCP Server
 
-An MCP (Model Context Protocol) server that provides access to the Australian Bureau of Statistics (ABS) Data API. This server allows AI assistants to query and analyze ABS statistical data through the SDMX-ML API.
+An MCP (Model Context Protocol) server that lets an AI assistant look up data from the
+Australian Bureau of Statistics (ABS) Data API. It is for developers who want to give an
+MCP client (Claude Desktop, an agent framework) access to open Australian statistics. It
+needs no API key.
+
+What is technically interesting:
+
+- It speaks MCP over stdio, so stdout is the protocol channel. Logs go to stderr and
+  to files, never stdout, and a test spawns the built server to guard that.
+- The ABS dataflow list comes back as namespaced SDMX-ML. The server parses it into plain
+  JSON and caches it on disk with a configurable refresh interval.
+- Both tools declare titles, read-only annotations and an `outputSchema`, and the
+  integration tests check the advertised schema and tool results using the SDK's own client.
+- It runs on the MCP TypeScript SDK v2 and has a Docker image.
+
+Try it:
+
+```bash
+npm install
+npm run build
+npm run inspector   # opens the MCP inspector against build/index.js
+```
+
+Or run the container: `docker run -i --rm ghcr.io/seansoreilly/mcp-server-abs:latest`.
+See [Integration with Claude Desktop](#integration-with-claude-desktop) to use it from an
+assistant.
+
+## Example session
+
+This is real output from the built server, driven by the SDK's MCP client over stdio
+against the live ABS API (run on 2026-12-22, output trimmed). Counts change as the ABS
+publishes.
+
+```text
+tools/list      -> query_dataset, list_dataflows
+
+list_dataflows  {"search": "labour force", "limit": 3}
+  count: 103
+  dataflows: LF        "Labour Force"
+             LF_AGES   "Labour Force: Age Groups"
+             LF_EDU    "Labour Force Educational Attendance"
+
+query_dataset   {"datasetId": "ANA_AGG"}        (Australian National Accounts Key Aggregates)
+  sourceUrl: https://data.api.abs.gov.au/rest/data/ANA_AGG/all?format=json&dimensionAtObservation=AllDimensions
+  data: SDMX-JSON, 24084 observations, 2.5 MB of text
+  dimensions: MEASURE (7), DATA_ITEM (18), TSEST (3), REGION (1), FREQ (1), TIME_PERIOD (269)
+  first dimension values: "Chain volume measures - Percentage changes", "GDP per capita",
+    "Seasonally Adjusted", "Australia", "Quarterly", "1973-Q3"
+
+query_dataset   {"datasetId": "NOPE"}
+  isError: true
+  ABS API Error: 404 - "Could not find Dataflow and/or DSD related with this data request"
+```
+
+An unknown dataset comes back as a tool error the model can read and act on, not a
+protocol failure.
+
+## Known limits
+
+- `query_dataset` takes only a `datasetId`. It always requests the whole dataset
+  (`/all`), so there is no way to filter by dimension or period, and a large dataset
+  returns megabytes of JSON in one tool result.
+- `list_dataflows` searches dataset IDs, names and descriptions only. Places and categories
+  inside a dataset are not searched, so "population melbourne" finds nothing.
+- Only SDMX-JSON data is returned. `ABSApiClient` can also fetch CSV and XML, but the
+  tools do not use it for data queries.
+- `ABS_REQUEST_TIMEOUT_MS` applies to the dataflow list only. `query_dataset` calls the API
+  without a timeout.
+- The tests run against a local stub and a captured fixture, not the live API.
 
 ## Features
 
@@ -27,7 +95,7 @@ Built on MCP protocol revision `2025-11-25` (SDK v2, legacy era) over stdio.
 | `ABS_LOG_DIR` | `<cwd>/logs` | Directory for log files |
 | `ABS_CACHE_FILE` | `<build>/../cache/dataflows.json` | Where the dataflow cache is written |
 | `ABS_CACHE_REFRESH_HOURS` | `24` | How long a cached dataflow list stays fresh |
-| `ABS_REQUEST_TIMEOUT_MS` | `30000` | Request timeout for ABS API calls |
+| `ABS_REQUEST_TIMEOUT_MS` | `30000` | Request timeout for fetching the dataflow list (not `query_dataset`) |
 
 The ABS Data API is open — the server needs **no API key or credentials**.
 
@@ -109,6 +177,7 @@ npm start
 - `npm test`: Build, then run the test suite (Vitest)
 - `npm run typecheck`: Typecheck both `src/` and `tests/`
 - `npm run lint` / `npm run lint:fix`: Biome lint + format check
+- CI (`.github/workflows/ci.yml`) runs `npm ci`, lint, typecheck and tests on Node 22
 - `npm run inspector`: Run the MCP inspector for testing
 
 ## Project Structure
@@ -136,18 +205,19 @@ agent_docs/                    # Protocol research notes
 ### ABS API Client
 
 The `ABSApiClient` class handles communication with the ABS Data API:
-- Uses SDMX-ML format for data exchange
-- Supports multiple response formats (JSON, CSV, XML)
-- Implements proper error handling and logging
+- Fetches the dataflow list as SDMX-ML and parses it with `fast-xml-parser`
+- Can fetch data as JSON, CSV or XML (used by `DataFlowService`, not by the `query_dataset` tool,
+  which calls the API directly and returns JSON)
+- Wraps request failures in an `ABSError` and logs them
 - Configurable timeout
 
 ### Data Flow Service
 
-The `DataFlowService` class manages ABS data flows:
-- Dynamically fetches available datasets from ABS API
-- Implements caching with configurable refresh intervals
-- Provides methods for querying specific datasets
-- Handles data transformation and formatting
+The `DataFlowService` class manages ABS data flows and backs `list_dataflows`:
+- Fetches the list of available dataflows from the ABS API
+- Caches it in memory and on disk, refreshed after `ABS_CACHE_REFRESH_HOURS`
+- Treats a cache file with the wrong shape as absent and refetches; an unparseable one is an error
+- Extracts `id`, `agencyID`, `version`, `name` and `description` from the SDMX-ML
 
 ### Logging
 
