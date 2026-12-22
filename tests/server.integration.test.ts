@@ -231,6 +231,36 @@ describe('MCP server (upstream ABS API unreachable)', () => {
     });
 });
 
+describe('MCP server (upstream ABS API never answers)', () => {
+    let stub: StubAbsApi;
+    let client: Client;
+    let close: () => Promise<void>;
+
+    beforeAll(async () => {
+        stub = await startStubAbsApi(() => {
+            // Accept the request and never respond.
+        });
+        ({ client, close } = await connectServer({
+            ABS_API_BASE: stub.baseUrl,
+            ABS_REQUEST_TIMEOUT_MS: '200',
+        }));
+    });
+
+    afterAll(async () => {
+        await close?.();
+        await stub?.close();
+    });
+
+    it('gives up on query_dataset after ABS_REQUEST_TIMEOUT_MS', async () => {
+        const result = await callTool(client, 'query_dataset', {
+            datasetId: 'C21_G01_LGA',
+        });
+
+        expect(result.isError).toBe(true);
+        expect(resultText(result)).toMatch(/ECONNABORTED|ETIMEDOUT/);
+    });
+});
+
 describe('MCP server (upstream ABS API returns 500)', () => {
     let stub: StubAbsApi;
     let client: Client;

@@ -66,8 +66,6 @@ protocol failure.
   inside a dataset are not searched, so "population melbourne" finds nothing.
 - Only SDMX-JSON data is returned. `ABSApiClient` can also fetch CSV and XML, but the
   tools do not use it for data queries.
-- `ABS_REQUEST_TIMEOUT_MS` applies to the dataflow list only. `query_dataset` calls the API
-  without a timeout.
 - The tests run against a local stub and a captured fixture, not the live API.
 
 ## Features
@@ -95,7 +93,7 @@ Built on MCP protocol revision `2025-11-25` (SDK v2, legacy era) over stdio.
 | `ABS_LOG_DIR` | `<cwd>/logs` | Directory for log files |
 | `ABS_CACHE_FILE` | `<build>/../cache/dataflows.json` | Where the dataflow cache is written |
 | `ABS_CACHE_REFRESH_HOURS` | `24` | How long a cached dataflow list stays fresh |
-| `ABS_REQUEST_TIMEOUT_MS` | `30000` | Request timeout for fetching the dataflow list (not `query_dataset`) |
+| `ABS_REQUEST_TIMEOUT_MS` | `30000` | Request timeout for ABS API calls |
 
 The ABS Data API is open — the server needs **no API key or credentials**.
 
