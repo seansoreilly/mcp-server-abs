@@ -4,21 +4,18 @@ An MCP (Model Context Protocol) server that provides access to the Australian Bu
 
 ## Features
 
-The server currently exposes **one tool**:
+The server currently exposes **two tools**:
 
+- **`list_dataflows`** — lists the available ABS dataflows (`id`, `agencyID`, `version`, `name`,
+  optional `description`), served through the dataflow cache (refreshed from the ABS API when stale). Takes an optional `limit`;
+  the reported `count` is always the full total. Use it to find a valid `datasetId`.
 - **`query_dataset`** — fetches an ABS dataset by id (e.g. `C21_G01_LGA`) and returns
   the SDMX-JSON payload as both text and `structuredContent`, with a `resource_link`
-  to the upstream URL. Declares a `title`, read-only annotations, and an `outputSchema`.
+  to the upstream URL.
+
+Both tools declare a `title`, read-only annotations, and an `outputSchema`.
 
 Built on MCP protocol revision `2025-11-25` (SDK v2, legacy era) over stdio.
-
-### Not yet exposed
-
-`ABSApiClient` and `DataFlowService` implement dataset discovery, multi-format
-support (JSON/CSV/XML), and on-disk caching with a configurable refresh interval.
-They are fully tested but **not currently wired into the server**, so no tool
-surfaces them yet — a `list_dataflows` tool is the natural next step. Treat the
-section below as a description of the service layer, not of the tool surface.
 
 ## Configuration
 
@@ -117,12 +114,13 @@ npm start
 
 ```
 src/
+├── config.ts                  # Env-driven settings (API origin, cache, timeout)
 ├── index.ts                   # Process entry point: transport + main()
 ├── server.ts                  # buildServer(): tool registration and handlers
 ├── services/
 │   └── abs/
-│       ├── ABSApiClient.ts    # ABS API communication (not yet wired in)
-│       └── DataFlowService.ts # Dataflow caching (not yet wired in)
+│       ├── ABSApiClient.ts    # ABS API communication
+│       └── DataFlowService.ts # Dataflow caching (backs list_dataflows)
 ├── types/
 │   └── abs.ts                 # Type definitions, incl. the ABSError class
 └── utils/
@@ -139,7 +137,7 @@ The `ABSApiClient` class handles communication with the ABS Data API:
 - Uses SDMX-ML format for data exchange
 - Supports multiple response formats (JSON, CSV, XML)
 - Implements proper error handling and logging
-- Configurable timeouts and retries
+- Configurable timeout
 
 ### Data Flow Service
 
