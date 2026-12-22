@@ -30,18 +30,17 @@ assistant.
 ## Example session
 
 This is real output from the built server, driven by the SDK's MCP client over stdio
-against the live ABS API (run on 2026-12-22, output trimmed). The dataflow count changes
-as the ABS publishes.
+against the live ABS API (run on 2026-12-22, output trimmed). Counts change as the ABS
+publishes.
 
 ```text
 tools/list      -> query_dataset, list_dataflows
 
-list_dataflows  {"limit": 3}                    (about 0.4 s with a cold cache)
-  count: 1229
-  dataflows[0]: ABORIGINAL_ID_POP_PROJ, ABS, 1.0
-    "Projected resident population, Aboriginal and Torres Strait Islander
-     Australians, identification change series, sex and age groups by states
-     and territories and Australia, 2021 to 2031"
+list_dataflows  {"search": "labour force", "limit": 3}
+  count: 103
+  dataflows: LF        "Labour Force"
+             LF_AGES   "Labour Force: Age Groups"
+             LF_EDU    "Labour Force Educational Attendance"
 
 query_dataset   {"datasetId": "ANA_AGG"}        (Australian National Accounts Key Aggregates)
   sourceUrl: https://data.api.abs.gov.au/rest/data/ANA_AGG/all?format=json&dimensionAtObservation=AllDimensions
@@ -63,8 +62,8 @@ protocol failure.
 - `query_dataset` takes only a `datasetId`. It always requests the whole dataset
   (`/all`), so there is no way to filter by dimension or period, and a large dataset
   returns megabytes of JSON in one tool result.
-- There is no search over dataflows. `list_dataflows` returns them in the order the ABS
-  lists them.
+- `list_dataflows` searches dataset IDs, names and descriptions only. Places and categories
+  inside a dataset are not searched, so "population melbourne" finds nothing.
 - Only SDMX-JSON data is returned. `ABSApiClient` can also fetch CSV and XML, but the
   tools do not use it for data queries.
 - `ABS_REQUEST_TIMEOUT_MS` applies to the dataflow list only. `query_dataset` calls the API
