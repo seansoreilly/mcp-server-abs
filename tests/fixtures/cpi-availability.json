@@ -1,0 +1,1800 @@
+{
+ "data": {
+  "codelists": [
+   {
+    "id": "CL_CPI_INDEX",
+    "name": "Consumer Price Index",
+    "version": "1.0.0",
+    "agencyID": "ABS",
+    "isExternalReference": false,
+    "isPartial": false,
+    "codes": [
+     {
+      "id": "10001",
+      "name": "All groups CPI"
+     },
+     {
+      "id": "20001",
+      "name": "Food and non-alcoholic beverages",
+      "parent": "10001"
+     },
+     {
+      "id": "30002",
+      "name": "Bread and cereal products",
+      "parent": "20001"
+     },
+     {
+      "id": "40005",
+      "name": "Bread",
+      "parent": "30002"
+     },
+     {
+      "id": "40006",
+      "name": "Cakes and biscuits",
+      "parent": "30002"
+     },
+     {
+      "id": "40007",
+      "name": "Breakfast cereals",
+      "parent": "30002"
+     },
+     {
+      "id": "40008",
+      "name": "Other cereal products",
+      "parent": "30002"
+     },
+     {
+      "id": "30003",
+      "name": "Meat and seafoods",
+      "parent": "20001"
+     },
+     {
+      "id": "40009",
+      "name": "Beef and veal",
+      "parent": "30003"
+     },
+     {
+      "id": "131178",
+      "name": "Pork",
+      "parent": "30003"
+     },
+     {
+      "id": "40010",
+      "name": "Lamb and goat",
+      "parent": "30003"
+     },
+     {
+      "id": "40012",
+      "name": "Poultry",
+      "parent": "30003"
+     },
+     {
+      "id": "40014",
+      "name": "Other meats",
+      "parent": "30003"
+     },
+     {
+      "id": "40015",
+      "name": "Fish and other seafood",
+      "parent": "30003"
+     },
+     {
+      "id": "30001",
+      "name": "Dairy and related products",
+      "parent": "20001"
+     },
+     {
+      "id": "40001",
+      "name": "Milk",
+      "parent": "30001"
+     },
+     {
+      "id": "40002",
+      "name": "Cheese",
+      "parent": "30001"
+     },
+     {
+      "id": "40004",
+      "name": "Ice cream and other dairy products",
+      "parent": "30001"
+     },
+     {
+      "id": "114120",
+      "name": "Fruit and vegetables",
+      "parent": "20001"
+     },
+     {
+      "id": "114121",
+      "name": "Fruit",
+      "parent": "114120"
+     },
+     {
+      "id": "114122",
+      "name": "Vegetables",
+      "parent": "114120"
+     },
+     {
+      "id": "131179",
+      "name": "Food products n.e.c.",
+      "parent": "20001"
+     },
+     {
+      "id": "40027",
+      "name": "Eggs",
+      "parent": "131179"
+     },
+     {
+      "id": "40029",
+      "name": "Jams, honey and spreads",
+      "parent": "131179"
+     },
+     {
+      "id": "97549",
+      "name": "Food additives and condiments",
+      "parent": "131179"
+     },
+     {
+      "id": "97550",
+      "name": "Oils and fats",
+      "parent": "131179"
+     },
+     {
+      "id": "115501",
+      "name": "Snacks and confectionery",
+      "parent": "131179"
+     },
+     {
+      "id": "40034",
+      "name": "Other food products n.e.c.",
+      "parent": "131179"
+     },
+     {
+      "id": "131180",
+      "name": "Non-alcoholic beverages",
+      "parent": "20001"
+     },
+     {
+      "id": "40030",
+      "name": "Coffee, tea and cocoa",
+      "parent": "131180"
+     },
+     {
+      "id": "115520",
+      "name": "Waters, soft drinks and juices",
+      "parent": "131180"
+     },
+     {
+      "id": "30007",
+      "name": "Meals out and take away foods",
+      "parent": "20001"
+     },
+     {
+      "id": "40025",
+      "name": "Restaurant meals",
+      "parent": "30007"
+     },
+     {
+      "id": "40026",
+      "name": "Take away and fast foods",
+      "parent": "30007"
+     },
+     {
+      "id": "20006",
+      "name": "Alcohol and tobacco",
+      "parent": "10001"
+     },
+     {
+      "id": "30026",
+      "name": "Alcoholic beverages",
+      "parent": "20006"
+     },
+     {
+      "id": "40089",
+      "name": "Spirits",
+      "parent": "30026"
+     },
+     {
+      "id": "40088",
+      "name": "Wine",
+      "parent": "30026"
+     },
+     {
+      "id": "40087",
+      "name": "Beer",
+      "parent": "30026"
+     },
+     {
+      "id": "30027",
+      "name": "Tobacco",
+      "parent": "20006"
+     },
+     {
+      "id": "40090",
+      "name": "Tobacco",
+      "parent": "30027"
+     },
+     {
+      "id": "20002",
+      "name": "Clothing and footwear",
+      "parent": "10001"
+     },
+     {
+      "id": "131181",
+      "name": "Garments",
+      "parent": "20002"
+     },
+     {
+      "id": "97551",
+      "name": "Garments for men",
+      "parent": "131181"
+     },
+     {
+      "id": "97554",
+      "name": "Garments for women",
+      "parent": "131181"
+     },
+     {
+      "id": "97555",
+      "name": "Garments for infants and children",
+      "parent": "131181"
+     },
+     {
+      "id": "30012",
+      "name": "Footwear",
+      "parent": "20002"
+     },
+     {
+      "id": "40045",
+      "name": "Footwear for men",
+      "parent": "30012"
+     },
+     {
+      "id": "40046",
+      "name": "Footwear for women",
+      "parent": "30012"
+     },
+     {
+      "id": "40047",
+      "name": "Footwear for infants and children",
+      "parent": "30012"
+     },
+     {
+      "id": "97556",
+      "name": "Accessories and clothing services",
+      "parent": "20002"
+     },
+     {
+      "id": "97557",
+      "name": "Accessories",
+      "parent": "97556"
+     },
+     {
+      "id": "40048",
+      "name": "Cleaning, repair and hire of clothing and footwear",
+      "parent": "97556"
+     },
+     {
+      "id": "20003",
+      "name": "Housing",
+      "parent": "10001"
+     },
+     {
+      "id": "115522",
+      "name": "Rents",
+      "parent": "20003"
+     },
+     {
+      "id": "30014",
+      "name": "Rents",
+      "parent": "115522"
+     },
+     {
+      "id": "131186",
+      "name": "New dwelling purchase by owner-occupiers",
+      "parent": "20003"
+     },
+     {
+      "id": "97559",
+      "name": "New dwelling purchase by owner-occupiers",
+      "parent": "131186"
+     },
+     {
+      "id": "131187",
+      "name": "Other housing",
+      "parent": "20003"
+     },
+     {
+      "id": "40053",
+      "name": "Maintenance and repair of the dwelling",
+      "parent": "131187"
+     },
+     {
+      "id": "97560",
+      "name": "Property rates and charges",
+      "parent": "131187"
+     },
+     {
+      "id": "30016",
+      "name": "Utilities",
+      "parent": "20003"
+     },
+     {
+      "id": "97558",
+      "name": "Water and sewerage",
+      "parent": "30016"
+     },
+     {
+      "id": "40055",
+      "name": "Electricity",
+      "parent": "30016"
+     },
+     {
+      "id": "115524",
+      "name": "Gas and other household fuels",
+      "parent": "30016"
+     },
+     {
+      "id": "20004",
+      "name": "Furnishings, household equipment and services",
+      "parent": "10001"
+     },
+     {
+      "id": "131184",
+      "name": "Furniture and furnishings",
+      "parent": "20004"
+     },
+     {
+      "id": "40058",
+      "name": "Furniture",
+      "parent": "131184"
+     },
+     {
+      "id": "131185",
+      "name": "Carpets and other floor coverings",
+      "parent": "131184"
+     },
+     {
+      "id": "131182",
+      "name": "Household textiles",
+      "parent": "20004"
+     },
+     {
+      "id": "131183",
+      "name": "Household textiles",
+      "parent": "131182"
+     },
+     {
+      "id": "97561",
+      "name": "Household appliances, utensils and tools",
+      "parent": "20004"
+     },
+     {
+      "id": "40060",
+      "name": "Major household appliances",
+      "parent": "97561"
+     },
+     {
+      "id": "115484",
+      "name": "Small electric household appliances",
+      "parent": "97561"
+     },
+     {
+      "id": "115485",
+      "name": "Glassware, tableware and household utensils",
+      "parent": "97561"
+     },
+     {
+      "id": "40066",
+      "name": "Tools and equipment for house and garden",
+      "parent": "97561"
+     },
+     {
+      "id": "97563",
+      "name": "Non-durable household products",
+      "parent": "20004"
+     },
+     {
+      "id": "40067",
+      "name": "Cleaning and maintenance products",
+      "parent": "97563"
+     },
+     {
+      "id": "40095",
+      "name": "Personal care products",
+      "parent": "97563"
+     },
+     {
+      "id": "97564",
+      "name": "Other non-durable household products",
+      "parent": "97563"
+     },
+     {
+      "id": "97565",
+      "name": "Domestic and household services",
+      "parent": "20004"
+     },
+     {
+      "id": "115498",
+      "name": "Child care",
+      "parent": "97565"
+     },
+     {
+      "id": "40096",
+      "name": "Hairdressing and personal grooming services",
+      "parent": "97565"
+     },
+     {
+      "id": "115500",
+      "name": "Other household services",
+      "parent": "97565"
+     },
+     {
+      "id": "115486",
+      "name": "Health",
+      "parent": "10001"
+     },
+     {
+      "id": "131188",
+      "name": "Medical products, appliances and equipment",
+      "parent": "115486"
+     },
+     {
+      "id": "40094",
+      "name": "Pharmaceutical products",
+      "parent": "131188"
+     },
+     {
+      "id": "40092",
+      "name": "Therapeutic appliances and equipment",
+      "parent": "131188"
+     },
+     {
+      "id": "131189",
+      "name": "Medical, dental and hospital services",
+      "parent": "115486"
+     },
+     {
+      "id": "40091",
+      "name": "Medical and hospital services",
+      "parent": "131189"
+     },
+     {
+      "id": "40093",
+      "name": "Dental services",
+      "parent": "131189"
+     },
+     {
+      "id": "20005",
+      "name": "Transport",
+      "parent": "10001"
+     },
+     {
+      "id": "30024",
+      "name": "Private motoring",
+      "parent": "20005"
+     },
+     {
+      "id": "40080",
+      "name": "Motor vehicles",
+      "parent": "30024"
+     },
+     {
+      "id": "40084",
+      "name": "Spare parts and accessories for motor vehicles",
+      "parent": "30024"
+     },
+     {
+      "id": "40081",
+      "name": "Automotive fuel",
+      "parent": "30024"
+     },
+     {
+      "id": "40085",
+      "name": "Maintenance and repair of motor vehicles",
+      "parent": "30024"
+     },
+     {
+      "id": "40083",
+      "name": "Other services in respect of motor vehicles",
+      "parent": "30024"
+     },
+     {
+      "id": "30025",
+      "name": "Urban transport fares",
+      "parent": "20005"
+     },
+     {
+      "id": "40086",
+      "name": "Urban transport fares",
+      "parent": "30025"
+     },
+     {
+      "id": "115488",
+      "name": "Communication",
+      "parent": "10001"
+     },
+     {
+      "id": "30022",
+      "name": "Communication",
+      "parent": "115488"
+     },
+     {
+      "id": "40077",
+      "name": "Postal services",
+      "parent": "30022"
+     },
+     {
+      "id": "40078",
+      "name": "Telecommunication equipment and services",
+      "parent": "30022"
+     },
+     {
+      "id": "115489",
+      "name": "Recreation and culture",
+      "parent": "10001"
+     },
+     {
+      "id": "131193",
+      "name": "Audio, visual and computing equipment and services",
+      "parent": "115489"
+     },
+     {
+      "id": "40098",
+      "name": "Audio, visual and computing equipment",
+      "parent": "131193"
+     },
+     {
+      "id": "131190",
+      "name": "Audio, visual and computing media and services",
+      "parent": "131193"
+     },
+     {
+      "id": "131191",
+      "name": "Newspapers, books and stationery",
+      "parent": "115489"
+     },
+     {
+      "id": "97567",
+      "name": "Books",
+      "parent": "131191"
+     },
+     {
+      "id": "131192",
+      "name": "Newspapers, magazines and stationery",
+      "parent": "131191"
+     },
+     {
+      "id": "30033",
+      "name": "Holiday travel and accommodation",
+      "parent": "115489"
+     },
+     {
+      "id": "40101",
+      "name": "Domestic holiday travel and accommodation",
+      "parent": "30033"
+     },
+     {
+      "id": "40102",
+      "name": "International holiday travel and accommodation",
+      "parent": "30033"
+     },
+     {
+      "id": "115492",
+      "name": "Other recreation, sport and culture",
+      "parent": "115489"
+     },
+     {
+      "id": "97571",
+      "name": "Equipment for sports, camping and open-air recreation",
+      "parent": "115492"
+     },
+     {
+      "id": "97572",
+      "name": "Games, toys and hobbies",
+      "parent": "115492"
+     },
+     {
+      "id": "40073",
+      "name": "Pets and related products",
+      "parent": "115492"
+     },
+     {
+      "id": "40072",
+      "name": "Veterinary and other services for pets",
+      "parent": "115492"
+     },
+     {
+      "id": "97573",
+      "name": "Sports participation",
+      "parent": "115492"
+     },
+     {
+      "id": "97574",
+      "name": "Other recreational, sporting and cultural services",
+      "parent": "115492"
+     },
+     {
+      "id": "115493",
+      "name": "Education",
+      "parent": "10001"
+     },
+     {
+      "id": "40106",
+      "name": "Education",
+      "parent": "115493"
+     },
+     {
+      "id": "115495",
+      "name": "Preschool and primary education",
+      "parent": "40106"
+     },
+     {
+      "id": "115496",
+      "name": "Secondary education",
+      "parent": "40106"
+     },
+     {
+      "id": "115497",
+      "name": "Tertiary education",
+      "parent": "40106"
+     },
+     {
+      "id": "126670",
+      "name": "Insurance and financial services",
+      "parent": "10001"
+     },
+     {
+      "id": "115528",
+      "name": "Insurance",
+      "parent": "126670"
+     },
+     {
+      "id": "115529",
+      "name": "Insurance",
+      "parent": "115528"
+     },
+     {
+      "id": "131195",
+      "name": "Financial services",
+      "parent": "126670"
+     },
+     {
+      "id": "131194",
+      "name": "Deposit and loan facilities (direct charges)",
+      "parent": "131195"
+     },
+     {
+      "id": "1144",
+      "name": "Other financial services",
+      "parent": "131195"
+     },
+     {
+      "id": "115902",
+      "name": "All groups CPI excluding Food and non-alcoholic beverages",
+      "parent": "115901"
+     },
+     {
+      "id": "115922",
+      "name": "All groups CPI excluding Alcohol and tobacco",
+      "parent": "115901"
+     },
+     {
+      "id": "115941",
+      "name": "All groups CPI excluding Clothing and footwear",
+      "parent": "115901"
+     },
+     {
+      "id": "115961",
+      "name": "All groups CPI excluding Housing",
+      "parent": "115901"
+     },
+     {
+      "id": "117101",
+      "name": "All groups CPI excluding Furnishings, household equipment and services",
+      "parent": "115901"
+     },
+     {
+      "id": "117104",
+      "name": "All groups CPI excluding Health",
+      "parent": "115901"
+     },
+     {
+      "id": "117107",
+      "name": "All groups CPI excluding Transport",
+      "parent": "115901"
+     },
+     {
+      "id": "117121",
+      "name": "All groups CPI excluding Communication",
+      "parent": "115901"
+     },
+     {
+      "id": "117124",
+      "name": "All groups CPI excluding Recreation and culture",
+      "parent": "115901"
+     },
+     {
+      "id": "117127",
+      "name": "All groups CPI excluding Education",
+      "parent": "115901"
+     },
+     {
+      "id": "128058",
+      "name": "All groups CPI excluding Insurance and financial services",
+      "parent": "115901"
+     },
+     {
+      "id": "128061",
+      "name": "All groups CPI excluding Housing and Insurance and financial services",
+      "parent": "115901"
+     },
+     {
+      "id": "117144",
+      "name": "All groups CPI excluding Medical and hospital services",
+      "parent": "115901"
+     },
+     {
+      "id": "131197",
+      "name": "All groups CPI excluding food and energy",
+      "parent": "115901"
+     },
+     {
+      "id": "104122",
+      "name": "All groups CPI excluding 'volatile items'",
+      "parent": "115901"
+     },
+     {
+      "id": "104101",
+      "name": "All groups, goods component",
+      "parent": "104100"
+     },
+     {
+      "id": "104102",
+      "name": "Market goods and services excluding 'volatile items' - Goods",
+      "parent": "104100"
+     },
+     {
+      "id": "104104",
+      "name": "All groups, services component",
+      "parent": "104100"
+     },
+     {
+      "id": "104105",
+      "name": "Market goods and services excluding 'volatile items' - Services",
+      "parent": "104100"
+     },
+     {
+      "id": "104120",
+      "name": "Market goods and services excluding 'volatile items' - Total",
+      "parent": "104100"
+     },
+     {
+      "id": "132305",
+      "name": "Non-Discretionary",
+      "parent": "132300"
+     },
+     {
+      "id": "132304",
+      "name": "Discretionary",
+      "parent": "132300"
+     },
+     {
+      "id": "132306",
+      "name": "Discretionary excluding tobacco",
+      "parent": "132304"
+     },
+     {
+      "id": "999901",
+      "name": "All groups CPI, seasonally adjusted",
+      "parent": "999900"
+     },
+     {
+      "id": "999902",
+      "name": "Trimmed Mean",
+      "parent": "999900"
+     },
+     {
+      "id": "999903",
+      "name": "Weighted Median",
+      "parent": "999900"
+     },
+     {
+      "id": "999904",
+      "name": "All groups CPI excluding 'volatile items' and holiday travel",
+      "parent": "999900"
+     },
+     {
+      "id": "102675",
+      "name": "Tradables",
+      "parent": "102674"
+     },
+     {
+      "id": "102676",
+      "name": "Non-tradables",
+      "parent": "102674"
+     },
+     {
+      "id": "102674",
+      "name": "International trade exposure series"
+     },
+     {
+      "id": "999900",
+      "name": "Underlying trend series"
+     },
+     {
+      "id": "132300",
+      "name": "Non-discretionary and discretionary series",
+      "parent": "104100"
+     },
+     {
+      "id": "104100",
+      "name": "Goods and services series"
+     },
+     {
+      "id": "115901",
+      "name": "All groups CPI excluding"
+     }
+    ]
+   },
+   {
+    "id": "CL_CPI_MEASURES",
+    "name": "CPI Measures",
+    "version": "1.1.0",
+    "agencyID": "ABS",
+    "isExternalReference": false,
+    "isPartial": false,
+    "codes": [
+     {
+      "id": "1",
+      "name": "Index numbers"
+     },
+     {
+      "id": "2",
+      "name": "Percentage change from previous period"
+     },
+     {
+      "id": "3",
+      "name": "Percentage change from previous year"
+     },
+     {
+      "id": "4",
+      "name": "Contribution to CPI index number"
+     },
+     {
+      "id": "5",
+      "name": "Change in contribution to CPI index number"
+     },
+     {
+      "id": "6",
+      "name": "Contribution to percentage points change from previous period"
+     },
+     {
+      "id": "7",
+      "name": "Contribution to Annual percentage points change"
+     }
+    ]
+   },
+   {
+    "id": "CL_CPI_REGION",
+    "name": "CPI Regions",
+    "version": "1.1.0",
+    "agencyID": "ABS",
+    "isExternalReference": false,
+    "isPartial": false,
+    "codes": [
+     {
+      "id": "50",
+      "name": "Australia"
+     },
+     {
+      "id": "1",
+      "name": "Sydney",
+      "parent": "50"
+     },
+     {
+      "id": "2",
+      "name": "Melbourne",
+      "parent": "50"
+     },
+     {
+      "id": "3",
+      "name": "Brisbane",
+      "parent": "50"
+     },
+     {
+      "id": "4",
+      "name": "Adelaide",
+      "parent": "50"
+     },
+     {
+      "id": "5",
+      "name": "Perth",
+      "parent": "50"
+     },
+     {
+      "id": "6",
+      "name": "Hobart",
+      "parent": "50"
+     },
+     {
+      "id": "7",
+      "name": "Darwin",
+      "parent": "50"
+     },
+     {
+      "id": "8",
+      "name": "Canberra",
+      "parent": "50"
+     }
+    ]
+   },
+   {
+    "id": "CL_FREQ",
+    "name": "Frequency",
+    "version": "1.0.0",
+    "agencyID": "ABS",
+    "isExternalReference": false,
+    "isPartial": true,
+    "codes": [
+     {
+      "id": "M",
+      "name": "Monthly"
+     },
+     {
+      "id": "Q",
+      "name": "Quarterly"
+     }
+    ]
+   },
+   {
+    "id": "CL_TSEST",
+    "name": "Time Series Estimates",
+    "version": "1.0.0",
+    "agencyID": "ABS",
+    "isExternalReference": false,
+    "isPartial": true,
+    "codes": [
+     {
+      "id": "10",
+      "name": "Original"
+     },
+     {
+      "id": "20",
+      "name": "Seasonally Adjusted"
+     }
+    ]
+   }
+  ],
+  "conceptSchemes": [
+   {
+    "id": "CS_COMMON",
+    "name": "Common Concepts",
+    "version": "1.0.0",
+    "agencyID": "ABS",
+    "isExternalReference": false,
+    "isPartial": true,
+    "concepts": [
+     {
+      "id": "TIME_PERIOD",
+      "name": "Time Period"
+     },
+     {
+      "id": "FREQ",
+      "name": "Frequency"
+     },
+     {
+      "id": "MEASURE",
+      "name": "Measure"
+     },
+     {
+      "id": "TSEST",
+      "name": "Adjustment Type"
+     }
+    ]
+   },
+   {
+    "id": "CS_GEOGRAPHY",
+    "name": "Geography Concepts",
+    "version": "1.0.0",
+    "agencyID": "ABS",
+    "isExternalReference": false,
+    "isPartial": true,
+    "concepts": [
+     {
+      "id": "REGION",
+      "name": "Region"
+     }
+    ]
+   },
+   {
+    "id": "CS_INDEX",
+    "name": "Index Concepts",
+    "version": "1.0.0",
+    "agencyID": "ABS",
+    "isExternalReference": false,
+    "isPartial": true,
+    "concepts": [
+     {
+      "id": "INDEX",
+      "name": "Index"
+     }
+    ]
+   }
+  ],
+  "dataStructures": [
+   {
+    "id": "CPI",
+    "name": "Consumer Price Index",
+    "version": "2.0.0",
+    "agencyID": "ABS",
+    "isExternalReference": false,
+    "dataStructureComponents": {
+     "attributeList": {
+      "id": "AttributeDescriptor",
+      "attributes": [
+       {
+        "usage": "mandatory",
+        "attributeRelationship": {
+         "dimensions": [
+          "MEASURE"
+         ]
+        },
+        "id": "UNIT_MEASURE",
+        "localRepresentation": {
+         "enumeration": "urn:sdmx:org.sdmx.infomodel.codelist.Codelist=ABS:CL_UNIT_MEASURE(1.0.0)"
+        },
+        "conceptIdentity": "urn:sdmx:org.sdmx.infomodel.conceptscheme.Concept=ABS:CS_ATTRIBUTE(1.0.0).UNIT_MEASURE"
+       },
+       {
+        "usage": "optional",
+        "attributeRelationship": {
+         "observation": {}
+        },
+        "id": "OBS_STATUS",
+        "localRepresentation": {
+         "enumeration": "urn:sdmx:org.sdmx.infomodel.codelist.Codelist=ABS:CL_OBS_STATUS(1.0.0)"
+        },
+        "conceptIdentity": "urn:sdmx:org.sdmx.infomodel.conceptscheme.Concept=ABS:CS_ATTRIBUTE(1.0.0).OBS_STATUS"
+       },
+       {
+        "usage": "optional",
+        "attributeRelationship": {
+         "observation": {}
+        },
+        "id": "DECIMALS",
+        "localRepresentation": {
+         "enumeration": "urn:sdmx:org.sdmx.infomodel.codelist.Codelist=ABS:CL_DECIMALS(1.0.0)"
+        },
+        "conceptIdentity": "urn:sdmx:org.sdmx.infomodel.conceptscheme.Concept=ABS:CS_DECIMALS(1.0.0).DECIMALS"
+       },
+       {
+        "usage": "optional",
+        "attributeRelationship": {
+         "observation": {}
+        },
+        "id": "OBS_COMMENT",
+        "conceptIdentity": "urn:sdmx:org.sdmx.infomodel.conceptscheme.Concept=ABS:CS_ATTRIBUTE(1.0.0).OBS_COMMENT"
+       },
+       {
+        "usage": "optional",
+        "attributeRelationship": {
+         "dataflow": {}
+        },
+        "id": "BASE_PERIOD",
+        "localRepresentation": {
+         "enumeration": "urn:sdmx:org.sdmx.infomodel.codelist.Codelist=ABS:CL_BASE_PERIOD(1.1.0)"
+        },
+        "conceptIdentity": "urn:sdmx:org.sdmx.infomodel.conceptscheme.Concept=ABS:CS_ATTRIBUTE(1.0.0).BASE_PERIOD"
+       }
+      ]
+     },
+     "dimensionList": {
+      "id": "DimensionDescriptor",
+      "dimensions": [
+       {
+        "position": 1,
+        "type": "Dimension",
+        "id": "MEASURE",
+        "localRepresentation": {
+         "enumeration": "urn:sdmx:org.sdmx.infomodel.codelist.Codelist=ABS:CL_CPI_MEASURES(1.1.0)"
+        },
+        "conceptIdentity": "urn:sdmx:org.sdmx.infomodel.conceptscheme.Concept=ABS:CS_COMMON(1.0.0).MEASURE"
+       },
+       {
+        "position": 2,
+        "type": "Dimension",
+        "id": "INDEX",
+        "localRepresentation": {
+         "enumeration": "urn:sdmx:org.sdmx.infomodel.codelist.Codelist=ABS:CL_CPI_INDEX(1.0.0)"
+        },
+        "conceptIdentity": "urn:sdmx:org.sdmx.infomodel.conceptscheme.Concept=ABS:CS_INDEX(1.0.0).INDEX"
+       },
+       {
+        "position": 3,
+        "type": "Dimension",
+        "id": "TSEST",
+        "localRepresentation": {
+         "enumeration": "urn:sdmx:org.sdmx.infomodel.codelist.Codelist=ABS:CL_TSEST(1.0.0)"
+        },
+        "conceptIdentity": "urn:sdmx:org.sdmx.infomodel.conceptscheme.Concept=ABS:CS_COMMON(1.0.0).TSEST"
+       },
+       {
+        "position": 4,
+        "type": "Dimension",
+        "id": "REGION",
+        "localRepresentation": {
+         "enumeration": "urn:sdmx:org.sdmx.infomodel.codelist.Codelist=ABS:CL_CPI_REGION(1.1.0)"
+        },
+        "conceptIdentity": "urn:sdmx:org.sdmx.infomodel.conceptscheme.Concept=ABS:CS_GEOGRAPHY(1.0.0).REGION"
+       },
+       {
+        "position": 5,
+        "type": "Dimension",
+        "id": "FREQ",
+        "localRepresentation": {
+         "enumeration": "urn:sdmx:org.sdmx.infomodel.codelist.Codelist=ABS:CL_FREQ(1.0.0)"
+        },
+        "conceptIdentity": "urn:sdmx:org.sdmx.infomodel.conceptscheme.Concept=ABS:CS_COMMON(1.0.0).FREQ"
+       }
+      ],
+      "timeDimension": [
+       {
+        "position": 6,
+        "type": "TimeDimension",
+        "id": "TIME_PERIOD",
+        "localRepresentation": {
+         "format": {
+          "textType": "ObservationalTimePeriod"
+         }
+        },
+        "conceptIdentity": "urn:sdmx:org.sdmx.infomodel.conceptscheme.Concept=ABS:CS_COMMON(1.0.0).TIME_PERIOD"
+       }
+      ]
+     },
+     "measureList": {
+      "id": "MeasureDescriptor",
+      "measures": [
+       {
+        "usage": "optional",
+        "id": "OBS_VALUE",
+        "localRepresentation": {
+         "format": {
+          "textType": "Double"
+         }
+        },
+        "conceptIdentity": "urn:sdmx:org.sdmx.infomodel.conceptscheme.Concept=ABS:CS_COMMON(1.0.0).OBS_VALUE"
+       }
+      ]
+     }
+    }
+   }
+  ],
+  "dataflows": [
+   {
+    "id": "CPI",
+    "name": "Consumer Price Index (CPI)",
+    "version": "2.0.0",
+    "agencyID": "ABS",
+    "isExternalReference": false,
+    "structure": "urn:sdmx:org.sdmx.infomodel.datastructure.DataStructure=ABS:CPI(2.0.0)"
+   }
+  ],
+  "dataConstraints": [
+   {
+    "id": "CC",
+    "annotations": [
+     {
+      "id": "obs_count",
+      "title": "369098",
+      "type": "sdmx_metrics"
+     },
+     {
+      "type": "NonFinalArtefact",
+      "text": "true",
+      "texts": {
+       "en": "true"
+      }
+     }
+    ],
+    "name": "Autogenerated content constraint",
+    "version": "1.0",
+    "agencyID": "SDMX",
+    "isExternalReference": false,
+    "role": "Actual",
+    "constraintAttachment": {
+     "dataflows": [
+      "urn:sdmx:org.sdmx.infomodel.datastructure.Dataflow=ABS:CPI(2.0.0)"
+     ]
+    },
+    "cubeRegions": [
+     {
+      "include": true,
+      "keyValues": [
+       {
+        "id": "MEASURE",
+        "values": [
+         {
+          "value": "1"
+         },
+         {
+          "value": "2"
+         },
+         {
+          "value": "3"
+         },
+         {
+          "value": "4"
+         },
+         {
+          "value": "5"
+         },
+         {
+          "value": "6"
+         },
+         {
+          "value": "7"
+         }
+        ]
+       },
+       {
+        "id": "INDEX",
+        "values": [
+         {
+          "value": "10001"
+         },
+         {
+          "value": "102675"
+         },
+         {
+          "value": "102676"
+         },
+         {
+          "value": "104101"
+         },
+         {
+          "value": "104102"
+         },
+         {
+          "value": "104104"
+         },
+         {
+          "value": "104105"
+         },
+         {
+          "value": "104120"
+         },
+         {
+          "value": "104122"
+         },
+         {
+          "value": "114120"
+         },
+         {
+          "value": "114121"
+         },
+         {
+          "value": "114122"
+         },
+         {
+          "value": "1144"
+         },
+         {
+          "value": "115484"
+         },
+         {
+          "value": "115485"
+         },
+         {
+          "value": "115486"
+         },
+         {
+          "value": "115488"
+         },
+         {
+          "value": "115489"
+         },
+         {
+          "value": "115492"
+         },
+         {
+          "value": "115493"
+         },
+         {
+          "value": "115495"
+         },
+         {
+          "value": "115496"
+         },
+         {
+          "value": "115497"
+         },
+         {
+          "value": "115498"
+         },
+         {
+          "value": "115500"
+         },
+         {
+          "value": "115501"
+         },
+         {
+          "value": "115520"
+         },
+         {
+          "value": "115522"
+         },
+         {
+          "value": "115524"
+         },
+         {
+          "value": "115528"
+         },
+         {
+          "value": "115529"
+         },
+         {
+          "value": "115902"
+         },
+         {
+          "value": "115922"
+         },
+         {
+          "value": "115941"
+         },
+         {
+          "value": "115961"
+         },
+         {
+          "value": "117101"
+         },
+         {
+          "value": "117104"
+         },
+         {
+          "value": "117107"
+         },
+         {
+          "value": "117121"
+         },
+         {
+          "value": "117124"
+         },
+         {
+          "value": "117127"
+         },
+         {
+          "value": "117144"
+         },
+         {
+          "value": "126670"
+         },
+         {
+          "value": "128058"
+         },
+         {
+          "value": "128061"
+         },
+         {
+          "value": "131178"
+         },
+         {
+          "value": "131179"
+         },
+         {
+          "value": "131180"
+         },
+         {
+          "value": "131181"
+         },
+         {
+          "value": "131182"
+         },
+         {
+          "value": "131183"
+         },
+         {
+          "value": "131184"
+         },
+         {
+          "value": "131185"
+         },
+         {
+          "value": "131186"
+         },
+         {
+          "value": "131187"
+         },
+         {
+          "value": "131188"
+         },
+         {
+          "value": "131189"
+         },
+         {
+          "value": "131190"
+         },
+         {
+          "value": "131191"
+         },
+         {
+          "value": "131192"
+         },
+         {
+          "value": "131193"
+         },
+         {
+          "value": "131194"
+         },
+         {
+          "value": "131195"
+         },
+         {
+          "value": "131197"
+         },
+         {
+          "value": "132304"
+         },
+         {
+          "value": "132305"
+         },
+         {
+          "value": "132306"
+         },
+         {
+          "value": "20001"
+         },
+         {
+          "value": "20002"
+         },
+         {
+          "value": "20003"
+         },
+         {
+          "value": "20004"
+         },
+         {
+          "value": "20005"
+         },
+         {
+          "value": "20006"
+         },
+         {
+          "value": "30001"
+         },
+         {
+          "value": "30002"
+         },
+         {
+          "value": "30003"
+         },
+         {
+          "value": "30007"
+         },
+         {
+          "value": "30012"
+         },
+         {
+          "value": "30014"
+         },
+         {
+          "value": "30016"
+         },
+         {
+          "value": "30022"
+         },
+         {
+          "value": "30024"
+         },
+         {
+          "value": "30025"
+         },
+         {
+          "value": "30026"
+         },
+         {
+          "value": "30027"
+         },
+         {
+          "value": "30033"
+         },
+         {
+          "value": "40001"
+         },
+         {
+          "value": "40002"
+         },
+         {
+          "value": "40004"
+         },
+         {
+          "value": "40005"
+         },
+         {
+          "value": "40006"
+         },
+         {
+          "value": "40007"
+         },
+         {
+          "value": "40008"
+         },
+         {
+          "value": "40009"
+         },
+         {
+          "value": "40010"
+         },
+         {
+          "value": "40012"
+         },
+         {
+          "value": "40014"
+         },
+         {
+          "value": "40015"
+         },
+         {
+          "value": "40025"
+         },
+         {
+          "value": "40026"
+         },
+         {
+          "value": "40027"
+         },
+         {
+          "value": "40029"
+         },
+         {
+          "value": "40030"
+         },
+         {
+          "value": "40034"
+         },
+         {
+          "value": "40045"
+         },
+         {
+          "value": "40046"
+         },
+         {
+          "value": "40047"
+         },
+         {
+          "value": "40048"
+         },
+         {
+          "value": "40053"
+         },
+         {
+          "value": "40055"
+         },
+         {
+          "value": "40058"
+         },
+         {
+          "value": "40060"
+         },
+         {
+          "value": "40066"
+         },
+         {
+          "value": "40067"
+         },
+         {
+          "value": "40072"
+         },
+         {
+          "value": "40073"
+         },
+         {
+          "value": "40077"
+         },
+         {
+          "value": "40078"
+         },
+         {
+          "value": "40080"
+         },
+         {
+          "value": "40081"
+         },
+         {
+          "value": "40083"
+         },
+         {
+          "value": "40084"
+         },
+         {
+          "value": "40085"
+         },
+         {
+          "value": "40086"
+         },
+         {
+          "value": "40087"
+         },
+         {
+          "value": "40088"
+         },
+         {
+          "value": "40089"
+         },
+         {
+          "value": "40090"
+         },
+         {
+          "value": "40091"
+         },
+         {
+          "value": "40092"
+         },
+         {
+          "value": "40093"
+         },
+         {
+          "value": "40094"
+         },
+         {
+          "value": "40095"
+         },
+         {
+          "value": "40096"
+         },
+         {
+          "value": "40098"
+         },
+         {
+          "value": "40101"
+         },
+         {
+          "value": "40102"
+         },
+         {
+          "value": "40106"
+         },
+         {
+          "value": "97549"
+         },
+         {
+          "value": "97550"
+         },
+         {
+          "value": "97551"
+         },
+         {
+          "value": "97554"
+         },
+         {
+          "value": "97555"
+         },
+         {
+          "value": "97556"
+         },
+         {
+          "value": "97557"
+         },
+         {
+          "value": "97558"
+         },
+         {
+          "value": "97559"
+         },
+         {
+          "value": "97560"
+         },
+         {
+          "value": "97561"
+         },
+         {
+          "value": "97563"
+         },
+         {
+          "value": "97564"
+         },
+         {
+          "value": "97565"
+         },
+         {
+          "value": "97567"
+         },
+         {
+          "value": "97571"
+         },
+         {
+          "value": "97572"
+         },
+         {
+          "value": "97573"
+         },
+         {
+          "value": "97574"
+         },
+         {
+          "value": "999901"
+         },
+         {
+          "value": "999902"
+         },
+         {
+          "value": "999903"
+         },
+         {
+          "value": "999904"
+         }
+        ]
+       },
+       {
+        "id": "TSEST",
+        "values": [
+         {
+          "value": "10"
+         },
+         {
+          "value": "20"
+         }
+        ]
+       },
+       {
+        "id": "REGION",
+        "values": [
+         {
+          "value": "1"
+         },
+         {
+          "value": "2"
+         },
+         {
+          "value": "3"
+         },
+         {
+          "value": "4"
+         },
+         {
+          "value": "5"
+         },
+         {
+          "value": "50"
+         },
+         {
+          "value": "6"
+         },
+         {
+          "value": "7"
+         },
+         {
+          "value": "8"
+         }
+        ]
+       },
+       {
+        "id": "FREQ",
+        "values": [
+         {
+          "value": "M"
+         },
+         {
+          "value": "Q"
+         }
+        ]
+       },
+       {
+        "id": "TIME_PERIOD",
+        "timeRange": {
+         "startPeriod": {
+          "period": "1948-07-01T00:00:00",
+          "isInclusive": true
+         },
+         "endPeriod": {
+          "period": "2026-10-31T23:59:59",
+          "isInclusive": true
+         }
+        }
+       }
+      ]
+     }
+    ]
+   }
+  ]
+ }
+}

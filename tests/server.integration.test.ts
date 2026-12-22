@@ -110,10 +110,14 @@ describe('MCP server (stdio)', () => {
         expect(client.getNegotiatedProtocolVersion()).toBe('2025-11-25');
     });
 
-    it('advertises query_dataset and list_dataflows', async () => {
+    it('advertises its three tools', async () => {
         const { tools } = await client.listTools();
 
-        expect(tools.map((tool) => tool.name).sort()).toEqual(['list_dataflows', 'query_dataset']);
+        expect(tools.map((tool) => tool.name).sort()).toEqual([
+            'describe_dataset',
+            'list_dataflows',
+            'query_dataset',
+        ]);
     });
 
     it('describes list_dataflows as a read-only discovery tool', async () => {
@@ -133,8 +137,12 @@ describe('MCP server (stdio)', () => {
         const tool = tools[0];
 
         expect(tool.description).toContain('ABS dataset');
-        // It takes only a dataset id, so it must not promise filters.
-        expect(tool.description).not.toMatch(/filter/i);
+        expect(Object.keys(tool.inputSchema.properties ?? {})).toEqual([
+            'datasetId',
+            'key',
+            'startPeriod',
+            'endPeriod',
+        ]);
         expect(tool.inputSchema).toMatchObject({
             type: 'object',
             required: ['datasetId'],
@@ -359,6 +367,124 @@ describe('MCP server (upstream ABS API succeeds)', () => {
         await callTool(client, 'query_dataset', { datasetId: 'C21_G01_LGA' });
 
         expect(requestedPaths.at(-1)).toMatch(/^\/rest\/data\/C21_G01_LGA\/all\?/);
+    });
+});
+
+describe('MCP server (filters and describe_dataset against a stub)', () => {
+    let stub: StubAbsApi;
+    let client: Client;
+    let close: () => Promise<void>;
+    let requested: string[];
+
+    beforeAll(async () => {
+        const cpi = await fs.readFile(
+            path.join(repoRoot, 'tests', 'fixtures', 'cpi-availability.json'),
+            'utf8'
+        );
+        requested = [];
+        stub = await startStubAbsApi((req, res) => {
+            const url = req.url ?? '';
+            requested.push(url);
+            const missing = url.includes('/NOPE');
+            if (url.includes('/data/HUGE/all')) {
+                res.writeHead(200, { 'Content-Type': 'application/json' });
+                res.end(JSON.stringify({ data: 'x'.repeat(6 * 1024 * 1024) }));
+                return;
+            }
+            res.writeHead(missing ? 404 : 200, { 'Content-Type': 'application/json' });
+            res.end(
+                missing
+                    ? '"Not found"'
+                    : url.includes('/availableconstraint/')
+                      ? cpi
+                      : '{"data":{}}'
+            );
+        });
+        ({ client, close } = await connectServer({ ABS_API_BASE: stub.baseUrl }));
+        // The client validates structured results against schemas it has listed.
+        await client.listTools();
+    });
+
+    afterAll(async () => {
+        await close?.();
+        await stub?.close();
+    });
+
+    it('passes the key and period to the ABS API', async () => {
+        const result = await callTool(client, 'query_dataset', {
+            datasetId: 'CPI',
+            key: '1.10001.10.1+2.Q',
+            startPeriod: '2024-Q1',
+            endPeriod: '2024-Q4',
+        });
+
+        expect(result.isError).toBeFalsy();
+        expect(requested.at(-1)).toBe(
+            '/rest/data/CPI/1.10001.10.1%2B2.Q?format=json&dimensionAtObservation=AllDimensions&startPeriod=2024-Q1&endPeriod=2024-Q4'
+        );
+    });
+
+    it('keeps filter values from adding path segments or parameters', async () => {
+        await callTool(client, 'query_dataset', {
+            datasetId: 'CPI',
+            key: '1/../x?a=b',
+            startPeriod: '2024&detail=nodata',
+        });
+
+        const url = new URL(requested.at(-1) ?? '', stub.baseUrl);
+        expect(url.pathname).toBe('/rest/data/CPI/1%2F..%2Fx%3Fa%3Db');
+        expect(url.searchParams.get('startPeriod')).toBe('2024&detail=nodata');
+        expect(url.searchParams.has('detail')).toBe(false);
+    });
+
+    it.each(['', '  ', '..', '....'])('treats the key %j as no filter', async (key) => {
+        await callTool(client, 'query_dataset', { datasetId: 'CPI', key });
+        expect(requested.at(-1)).toMatch(/^\/rest\/data\/CPI\/all\?/);
+    });
+
+    it('rejects a filter of the wrong type', async () => {
+        const result = await callTool(client, 'query_dataset', {
+            datasetId: 'CPI',
+            startPeriod: 2024,
+        });
+        expect(result.isError).toBe(true);
+        expect(resultText(result)).toMatch(/must be strings/);
+    });
+
+    it('explains how to narrow a result too big for one message', async () => {
+        // Sent as is, this passes the client's 10 MB limit and it disconnects.
+        const result = await callTool(client, 'query_dataset', { datasetId: 'HUGE' });
+        expect(result.isError).toBe(true);
+        expect(resultText(result)).toMatch(/too large.*describe_dataset/i);
+
+        const next = await callTool(client, 'query_dataset', { datasetId: 'HUGE', key: 'A' });
+        expect(next.isError).toBeFalsy();
+    });
+
+    it('describes a dataset', async () => {
+        const result = await callTool(client, 'describe_dataset', {
+            datasetId: 'CPI',
+            search: 'melbourne',
+        });
+
+        expect(result.isError).toBeFalsy();
+        expect(requested.at(-1)).toBe('/rest/availableconstraint/CPI?references=all');
+        expect(result.structuredContent).toMatchObject({
+            datasetId: 'CPI',
+            keyFormat: 'MEASURE.INDEX.TSEST.REGION.FREQ',
+        });
+        expect(JSON.parse(resultText(result))).toEqual(result.structuredContent);
+    });
+
+    it.each([
+        [{}, /datasetId is required/],
+        [{ datasetId: 'CPI', search: 1 }, /search must be a string/],
+        [{ datasetId: 'CPI', limit: 0 }, /limit must be a positive integer/],
+        [{ datasetId: 'NOPE' }, /404/],
+    ])('reports %j as a tool execution error', async (args, message) => {
+        const result = await callTool(client, 'describe_dataset', args);
+        expect(result.isError).toBe(true);
+        expect(resultText(result)).toMatch(message);
     });
 });
 

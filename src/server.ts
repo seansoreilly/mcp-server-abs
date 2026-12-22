@@ -8,10 +8,20 @@ import {
     ABS_REQUEST_TIMEOUT_MS,
 } from './config.js';
 import { DataFlowService } from './services/abs/DataFlowService.js';
+import { describeDataset } from './services/abs/describeDataset.js';
 import { searchDataFlows, summariseDataFlow } from './services/abs/searchDataFlows.js';
 
 /** The full list is about 2 MB, too much for a model to read by default. */
 const DEFAULT_DATAFLOW_LIMIT = 20;
+
+/** Some dimensions have thousands of values, such as every local area. */
+const DEFAULT_VALUE_LIMIT = 20;
+
+/**
+ * The MCP SDK's stdio client disconnects when one message passes 10 MB, so stay
+ * under it with room for the JSON-RPC envelope.
+ */
+const MAX_RESULT_BYTES = 9 * 1024 * 1024;
 
 /** A tool execution error: the model can read the message and retry. */
 function toolError(message: string) {
@@ -32,12 +42,69 @@ function getDataFlowService(): DataFlowService {
     return dataFlowService;
 }
 
+/**
+ * Upstream failures are tool execution errors. Both axios branches matter: an
+ * HTTP error status carries a `response`, while a transport failure
+ * (ECONNREFUSED, ENOTFOUND, timeout) does not.
+ */
+function upstreamError(error: AxiosError) {
+    if (error.response) {
+        return toolError(
+            `ABS API Error: ${error.response.status} - ${JSON.stringify(error.response.data)}`
+        );
+    }
+    return toolError(`ABS API request failed: ${error.code ?? error.message}`);
+}
+
+function isPositiveInteger(value: unknown): value is number {
+    return typeof value === 'number' && Number.isInteger(value) && value >= 1;
+}
+
+/** Handler for `describe_dataset`. */
+async function describeDatasetTool({
+    datasetId,
+    search = '',
+    limit = DEFAULT_VALUE_LIMIT,
+}: Record<string, unknown>) {
+    if (!datasetId || typeof datasetId !== 'string') {
+        return toolError('datasetId is required and must be a string');
+    }
+    if (typeof search !== 'string') {
+        return toolError('search must be a string when provided');
+    }
+    if (!isPositiveInteger(limit)) {
+        return toolError('limit must be a positive integer when provided');
+    }
+
+    try {
+        const response = await axios.get<unknown>(
+            `${ABS_API_BASE}/rest/availableconstraint/${encodeURIComponent(datasetId)}?references=all`,
+            {
+                timeout: ABS_REQUEST_TIMEOUT_MS,
+                headers: { Accept: 'application/vnd.sdmx.structure+json' },
+            }
+        );
+        const structuredContent = {
+            datasetId,
+            ...describeDataset(response.data, search, limit),
+        };
+        return {
+            content: [{ type: 'text' as const, text: JSON.stringify(structuredContent, null, 2) }],
+            structuredContent,
+        };
+    } catch (error) {
+        if (error instanceof AxiosError) return upstreamError(error);
+        const message = error instanceof Error ? error.message : String(error);
+        return toolError(`Could not describe ${datasetId}: ${message}`);
+    }
+}
+
 /** Handler for `list_dataflows`. */
 async function listDataflows(search: unknown = '', limit: unknown = DEFAULT_DATAFLOW_LIMIT) {
     if (typeof search !== 'string') {
         return toolError('search must be a string when provided');
     }
-    if (typeof limit !== 'number' || !Number.isInteger(limit) || limit < 1) {
+    if (!isPositiveInteger(limit)) {
         return toolError('limit must be a positive integer when provided');
     }
 
@@ -90,7 +157,7 @@ export function buildServer(): Server {
                 name: 'query_dataset',
                 title: 'Query ABS Dataset',
                 description:
-                    'Fetch all the data in an ABS dataset. Use list_dataflows to find its ID.',
+                    'Fetch data from an ABS dataset. Use list_dataflows to find its ID and describe_dataset to build a key. Without filters this asks for the whole dataset, which is often too large to return.',
                 inputSchema: {
                     type: 'object',
                     required: ['datasetId'],
@@ -98,6 +165,20 @@ export function buildServer(): Server {
                         datasetId: {
                             type: 'string',
                             description: 'ID of the dataset to query (e.g., C21_G01_LGA)',
+                        },
+                        key: {
+                            type: 'string',
+                            description:
+                                'Filter by dimension: one value per dimension, separated by dots, in the keyFormat order from describe_dataset. Leave a position empty for any value and use + for several, e.g. "3.10001.10.1+2.M". Not every combination has data. Omit for everything.',
+                        },
+                        startPeriod: {
+                            type: 'string',
+                            description:
+                                'Earliest period to return, e.g. "2024", "2024-Q1" or "2024-06".',
+                        },
+                        endPeriod: {
+                            type: 'string',
+                            description: 'Latest period to return, in the same formats.',
                         },
                     },
                 },
@@ -121,10 +202,90 @@ export function buildServer(): Server {
                 },
             },
             {
+                name: 'describe_dataset',
+                title: 'Describe ABS Dataset',
+                description:
+                    'Show how an ABS dataset can be filtered: its dimensions, the values that have data, the period covered and the number of observations. Use this to build the key for query_dataset.',
+                inputSchema: {
+                    type: 'object',
+                    additionalProperties: false,
+                    required: ['datasetId'],
+                    properties: {
+                        datasetId: {
+                            type: 'string',
+                            description: 'ID of the dataset to describe (e.g., CPI)',
+                        },
+                        search: {
+                            type: 'string',
+                            description:
+                                'Only list values with this code, or whose name contains every word, e.g. "melbourne". Every dimension is still returned.',
+                        },
+                        limit: {
+                            type: 'integer',
+                            minimum: 1,
+                            default: DEFAULT_VALUE_LIMIT,
+                            description:
+                                'Maximum number of values to list for each dimension. valueCount always covers every match.',
+                        },
+                    },
+                },
+                annotations: {
+                    readOnlyHint: true,
+                    destructiveHint: false,
+                    idempotentHint: true,
+                    openWorldHint: true,
+                },
+                outputSchema: {
+                    type: 'object',
+                    required: ['datasetId', 'name', 'keyFormat', 'dimensions'],
+                    additionalProperties: false,
+                    properties: {
+                        datasetId: { type: 'string' },
+                        name: { type: 'string' },
+                        observations: {
+                            type: 'integer',
+                            description: 'Data points in the whole dataset.',
+                        },
+                        startPeriod: { type: 'string' },
+                        endPeriod: { type: 'string' },
+                        keyFormat: {
+                            type: 'string',
+                            description: 'Order of the dimensions in a query_dataset key.',
+                        },
+                        dimensions: {
+                            type: 'array',
+                            items: {
+                                type: 'object',
+                                required: ['id', 'name', 'valueCount', 'values'],
+                                properties: {
+                                    id: { type: 'string' },
+                                    name: { type: 'string' },
+                                    valueCount: {
+                                        type: 'integer',
+                                        description: 'Matching values, before any limit.',
+                                    },
+                                    values: {
+                                        type: 'array',
+                                        items: {
+                                            type: 'object',
+                                            required: ['id', 'name'],
+                                            properties: {
+                                                id: { type: 'string' },
+                                                name: { type: 'string' },
+                                            },
+                                        },
+                                    },
+                                },
+                            },
+                        },
+                    },
+                },
+            },
+            {
                 name: 'list_dataflows',
                 title: 'List ABS Dataflows',
                 description:
-                    'Search the available ABS dataflows by keyword. Use this to discover a valid datasetId to pass to query_dataset.',
+                    'Search the available ABS dataflows by keyword. Use this to discover a valid datasetId for describe_dataset and query_dataset.',
                 inputSchema: {
                     type: 'object',
                     additionalProperties: false,
@@ -188,8 +349,12 @@ export function buildServer(): Server {
         // An unknown tool is a protocol error: no retry with different arguments
         // can fix it, so it belongs on the JSON-RPC error channel rather than in
         // an `isError` result the model would try to act on.
-        if (name !== 'query_dataset' && name !== 'list_dataflows') {
+        if (!['query_dataset', 'describe_dataset', 'list_dataflows'].includes(name)) {
             throw new ProtocolError(ProtocolErrorCode.InvalidParams, `Unknown tool: ${name}`);
+        }
+
+        if (name === 'describe_dataset') {
+            return describeDatasetTool(args ?? {});
         }
 
         if (name === 'list_dataflows') {
@@ -201,13 +366,30 @@ export function buildServer(): Server {
         if (!args?.datasetId || typeof args.datasetId !== 'string') {
             return toolError('datasetId is required and must be a string');
         }
+        const { key = '', startPeriod = '', endPeriod = '' } = args;
+        if (
+            typeof key !== 'string' ||
+            typeof startPeriod !== 'string' ||
+            typeof endPeriod !== 'string'
+        ) {
+            return toolError('key, startPeriod and endPeriod must be strings when provided');
+        }
 
         // SDMX REST: `/rest/data/{flow}/{key}`. The `/data/...` form this used to
         // build returns 403 — the `/rest` prefix is not optional. The id is
         // encoded so a value containing `,` `?` or `#` stays one path segment
         // instead of injecting a query string.
         const datasetId = args.datasetId;
-        const url = `${ABS_API_BASE}/rest/data/${encodeURIComponent(datasetId)}/all?format=json&dimensionAtObservation=AllDimensions`;
+        // A key of only dots means "any value" throughout. Sent as is, `..` would
+        // be read as a parent directory and change the path.
+        const dataKey = /^\.*$/.test(key.trim()) ? 'all' : encodeURIComponent(key.trim());
+        const query = new URLSearchParams({
+            format: 'json',
+            dimensionAtObservation: 'AllDimensions',
+            ...(startPeriod && { startPeriod }),
+            ...(endPeriod && { endPeriod }),
+        });
+        const url = `${ABS_API_BASE}/rest/data/${encodeURIComponent(datasetId)}/${dataKey}?${query}`;
 
         try {
             const response = await axios.get(url, { timeout: ABS_REQUEST_TIMEOUT_MS });
@@ -223,14 +405,14 @@ export function buildServer(): Server {
             }
 
             const structuredContent = { datasetId, data, sourceUrl: url };
-            return {
+            const result = {
                 content: [
                     {
-                        type: 'text',
+                        type: 'text' as const,
                         text: JSON.stringify(structuredContent, null, 2),
                     },
                     {
-                        type: 'resource_link',
+                        type: 'resource_link' as const,
                         uri: url,
                         name: datasetId,
                         mimeType: 'application/vnd.sdmx.data+json',
@@ -238,18 +420,14 @@ export function buildServer(): Server {
                 ],
                 structuredContent,
             };
-        } catch (error) {
-            // Upstream failures are tool execution errors too. Both axios branches
-            // matter: an HTTP error status carries a `response`, while a transport
-            // failure (ECONNREFUSED, ENOTFOUND, timeout) does not.
-            if (error instanceof AxiosError) {
-                if (error.response) {
-                    return toolError(
-                        `ABS API Error: ${error.response.status} - ${JSON.stringify(error.response.data)}`
-                    );
-                }
-                return toolError(`ABS API request failed: ${error.code ?? error.message}`);
+            if (Buffer.byteLength(JSON.stringify(result)) > MAX_RESULT_BYTES) {
+                return toolError(
+                    `The result for ${datasetId} is too large to return. Narrow it with key, startPeriod or endPeriod; describe_dataset shows the values to use.`
+                );
             }
+            return result;
+        } catch (error) {
+            if (error instanceof AxiosError) return upstreamError(error);
             throw error;
         }
     });
