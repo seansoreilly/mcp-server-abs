@@ -6,9 +6,10 @@ An MCP (Model Context Protocol) server that provides access to the Australian Bu
 
 The server currently exposes **two tools**:
 
-- **`list_dataflows`** — lists the available ABS dataflows (`id`, `agencyID`, `version`, `name`,
-  optional `description`), served through the dataflow cache (refreshed from the ABS API when stale). Takes an optional `limit`;
-  the reported `count` is always the full total. Use it to find a valid `datasetId`.
+- **`list_dataflows`** — finds ABS dataflows (`id`, `agencyID`, `version`, `name`, shortened
+  `description`), served through the dataflow cache (refreshed from the ABS API when stale). Use it to find a valid `datasetId`.
+  - `search` (optional): words to look for in the ID, name and description. Every word must appear.
+  - `limit` (optional, default 20): the most dataflows to return. `count` always covers every match.
 - **`query_dataset`** — fetches an ABS dataset by id (e.g. `C21_G01_LGA`) and returns
   the SDMX-JSON payload as both text and `structuredContent`, with a `resource_link`
   to the upstream URL.
@@ -120,7 +121,8 @@ src/
 ├── services/
 │   └── abs/
 │       ├── ABSApiClient.ts    # ABS API communication
-│       └── DataFlowService.ts # Dataflow caching (backs list_dataflows)
+│       ├── DataFlowService.ts # Dataflow caching (backs list_dataflows)
+│       └── searchDataFlows.ts # Dataflow search and summaries
 ├── types/
 │   └── abs.ts                 # Type definitions, incl. the ABSError class
 └── utils/

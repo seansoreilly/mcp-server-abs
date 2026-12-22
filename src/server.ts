@@ -3,6 +3,10 @@ import { ProtocolError, ProtocolErrorCode, Server } from '@modelcontextprotocol/
 import axios, { AxiosError } from 'axios';
 import { ABS_API_BASE, ABS_CACHE_FILE, ABS_CACHE_REFRESH_HOURS } from './config.js';
 import { DataFlowService } from './services/abs/DataFlowService.js';
+import { searchDataFlows, summariseDataFlow } from './services/abs/searchDataFlows.js';
+
+/** The full list is about 2 MB, too much for a model to read by default. */
+const DEFAULT_DATAFLOW_LIMIT = 20;
 
 /** A tool execution error: the model can read the message and retry. */
 function toolError(message: string) {
@@ -24,20 +28,20 @@ function getDataFlowService(): DataFlowService {
 }
 
 /** Handler for `list_dataflows`. */
-async function listDataflows(limit: unknown) {
-    if (
-        limit !== undefined &&
-        (typeof limit !== 'number' || !Number.isInteger(limit) || limit < 1)
-    ) {
+async function listDataflows(search: unknown = '', limit: unknown = DEFAULT_DATAFLOW_LIMIT) {
+    if (typeof search !== 'string') {
+        return toolError('search must be a string when provided');
+    }
+    if (typeof limit !== 'number' || !Number.isInteger(limit) || limit < 1) {
         return toolError('limit must be a positive integer when provided');
     }
 
     try {
-        const flows = await getDataFlowService().getDataFlows();
+        const matches = searchDataFlows(await getDataFlowService().getDataFlows(), search);
         const structuredContent = {
-            // The full total, so a caller can tell a truncated list from a short one.
-            count: flows.length,
-            dataflows: limit === undefined ? flows : flows.slice(0, limit),
+            // Every match, so a caller can tell a truncated list from a short one.
+            count: matches.length,
+            dataflows: matches.slice(0, limit).map(summariseDataFlow),
         };
         return {
             content: [{ type: 'text' as const, text: JSON.stringify(structuredContent, null, 2) }],
@@ -80,7 +84,8 @@ export function buildServer(): Server {
             {
                 name: 'query_dataset',
                 title: 'Query ABS Dataset',
-                description: 'Query a specific ABS dataset with optional filters',
+                description:
+                    'Fetch all the data in an ABS dataset. Use list_dataflows to find its ID.',
                 inputSchema: {
                     type: 'object',
                     required: ['datasetId'],
@@ -114,16 +119,22 @@ export function buildServer(): Server {
                 name: 'list_dataflows',
                 title: 'List ABS Dataflows',
                 description:
-                    'List the available ABS dataflows. Use this to discover a valid datasetId to pass to query_dataset.',
+                    'Search the available ABS dataflows by keyword. Use this to discover a valid datasetId to pass to query_dataset.',
                 inputSchema: {
                     type: 'object',
                     additionalProperties: false,
                     properties: {
+                        search: {
+                            type: 'string',
+                            description:
+                                'Words to look for in the ID, name and description, e.g. "labour force". Every word must appear. Omit to list all dataflows.',
+                        },
                         limit: {
                             type: 'integer',
                             minimum: 1,
+                            default: DEFAULT_DATAFLOW_LIMIT,
                             description:
-                                'Maximum number of dataflows to return. The reported count is always the full total.',
+                                'Maximum number of dataflows to return. The reported count always covers every match.',
                         },
                     },
                 },
@@ -140,7 +151,7 @@ export function buildServer(): Server {
                     properties: {
                         count: {
                             type: 'integer',
-                            description: 'Total dataflows available, before any limit.',
+                            description: 'Total dataflows matching the search, before any limit.',
                         },
                         dataflows: {
                             type: 'array',
@@ -152,7 +163,10 @@ export function buildServer(): Server {
                                     agencyID: { type: 'string' },
                                     version: { type: 'string' },
                                     name: { type: 'string' },
-                                    description: { type: 'string' },
+                                    description: {
+                                        type: 'string',
+                                        description: 'Shortened when long.',
+                                    },
                                 },
                             },
                         },
@@ -174,7 +188,7 @@ export function buildServer(): Server {
         }
 
         if (name === 'list_dataflows') {
-            return listDataflows(args?.limit);
+            return listDataflows(args?.search, args?.limit);
         }
 
         // Input validation is a tool execution error: the message tells the model
