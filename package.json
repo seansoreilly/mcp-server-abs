@@ -25,16 +25,16 @@
     "format": "biome format --write ."
   },
   "dependencies": {
-    "@modelcontextprotocol/server": "2.0.0",
+    "@modelcontextprotocol/server": "2.6.0",
     "axios": "^1.6.2",
-    "fast-xml-parser": "^4.3.2",
+    "fast-xml-parser": "^5.12.1",
     "winston": "^3.11.0"
   },
   "devDependencies": {
     "@biomejs/biome": "2.5.14",
-    "@modelcontextprotocol/client": "2.0.0",
-    "@types/node": "^20.10.4",
+    "@modelcontextprotocol/client": "2.6.0",
+    "@types/node": "^22.19.0",
     "typescript": "^5.3.3",
-    "vitest": "^3.2.7"
+    "vitest": "^5.1.2"
   }
 }
