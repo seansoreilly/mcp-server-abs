@@ -1,7 +1,12 @@
 import type { ListToolsResult } from '@modelcontextprotocol/server';
 import { ProtocolError, ProtocolErrorCode, Server } from '@modelcontextprotocol/server';
 import axios, { AxiosError } from 'axios';
-import { ABS_API_BASE, ABS_CACHE_FILE, ABS_CACHE_REFRESH_HOURS } from './config.js';
+import {
+    ABS_API_BASE,
+    ABS_CACHE_FILE,
+    ABS_CACHE_REFRESH_HOURS,
+    ABS_REQUEST_TIMEOUT_MS,
+} from './config.js';
 import { DataFlowService } from './services/abs/DataFlowService.js';
 import { searchDataFlows, summariseDataFlow } from './services/abs/searchDataFlows.js';
 
@@ -205,7 +210,7 @@ export function buildServer(): Server {
         const url = `${ABS_API_BASE}/rest/data/${encodeURIComponent(datasetId)}/all?format=json&dimensionAtObservation=AllDimensions`;
 
         try {
-            const response = await axios.get(url);
+            const response = await axios.get(url, { timeout: ABS_REQUEST_TIMEOUT_MS });
 
             // The declared `outputSchema` promises `data` is an object, so a body
             // that parses to null, an array, or a scalar cannot be returned as a
