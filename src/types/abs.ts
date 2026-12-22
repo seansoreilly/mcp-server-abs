@@ -16,6 +16,28 @@ export interface DataFlowCache {
     flows: DataFlow[];
 }
 
+export interface DimensionValue {
+    id: string;
+    name: string;
+}
+
+export interface DatasetDescription {
+    name: string;
+    /** Total data points in the dataset, when the ABS reports it. */
+    observations?: number;
+    startPeriod?: string;
+    endPeriod?: string;
+    /** Dimension ids in the order a data key needs them, e.g. `MEASURE.REGION.FREQ`. */
+    keyFormat: string;
+    dimensions: {
+        id: string;
+        name: string;
+        /** Every matching value, including any left out of `values` by the limit. */
+        valueCount: number;
+        values: DimensionValue[];
+    }[];
+}
+
 export type DetailLevel =
     | 'full'
     | 'allstubs'

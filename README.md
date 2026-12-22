@@ -11,7 +11,9 @@ What is technically interesting:
   to files, never stdout, and a test spawns the built server to guard that.
 - The ABS dataflow list comes back as namespaced SDMX-ML. The server parses it into plain
   JSON and caches it on disk with a configurable refresh interval.
-- Both tools declare titles, read-only annotations and an `outputSchema`, and the
+- `describe_dataset` shows only filter values that have data, by matching the ABS code lists
+  against the codes each dataset really uses.
+- All three tools declare titles, read-only annotations and an `outputSchema`, and the
   integration tests check the advertised schema and tool results using the SDK's own client.
 - It runs on the MCP TypeScript SDK v2 and has a Docker image.
 
@@ -34,7 +36,7 @@ against the live ABS API (run on 2026-12-22, output trimmed). Counts change as t
 publishes.
 
 ```text
-tools/list      -> query_dataset, list_dataflows
+tools/list      -> query_dataset, describe_dataset, list_dataflows
 
 list_dataflows  {"search": "labour force", "limit": 3}
   count: 103
@@ -42,12 +44,22 @@ list_dataflows  {"search": "labour force", "limit": 3}
              LF_AGES   "Labour Force: Age Groups"
              LF_EDU    "Labour Force Educational Attendance"
 
-query_dataset   {"datasetId": "ANA_AGG"}        (Australian National Accounts Key Aggregates)
-  sourceUrl: https://data.api.abs.gov.au/rest/data/ANA_AGG/all?format=json&dimensionAtObservation=AllDimensions
-  data: SDMX-JSON, 24084 observations, 2.5 MB of text
-  dimensions: MEASURE (7), DATA_ITEM (18), TSEST (3), REGION (1), FREQ (1), TIME_PERIOD (269)
-  first dimension values: "Chain volume measures - Percentage changes", "GDP per capita",
-    "Seasonally Adjusted", "Australia", "Quarterly", "1973-Q3"
+describe_dataset {"datasetId": "CPI", "limit": 4}
+  Consumer Price Index (CPI), 369098 observations, 1948-07-01 to 2026-10-31
+  keyFormat: MEASURE.INDEX.TSEST.REGION.FREQ
+  MEASURE  7 values    3 = "Percentage change from previous year", ...
+  INDEX    161 values  10001 = "All groups CPI", ...
+  TSEST    2 values    10 = "Original", ...
+  REGION   9 values    1 = "Sydney", 2 = "Melbourne", ...
+  FREQ     2 values    M = "Monthly", Q = "Quarterly"
+
+query_dataset   {"datasetId": "CPI", "key": "3.10001.10.2.M", "startPeriod": "2026-07"}
+  Annual CPI change in Melbourne: July 3.2, August 3.5, September 4.0, October 4.4
+  14 KB of text
+
+query_dataset   {"datasetId": "CPI"}
+  isError: true
+  The result for CPI is too large to return. Narrow it with key, startPeriod or endPeriod; ...
 
 query_dataset   {"datasetId": "NOPE"}
   isError: true
@@ -59,28 +71,37 @@ protocol failure.
 
 ## Known limits
 
-- `query_dataset` takes only a `datasetId`. It always requests the whole dataset
-  (`/all`), so there is no way to filter by dimension or period, and a large dataset
-  returns megabytes of JSON in one tool result.
+- A result over 9 MB comes back as an error asking for a filter, because MCP clients built on
+  the official SDK disconnect at 10 MB. Smaller results can still be too long for a model to read.
+- Each filter value listed has data, but not every combination does. The ABS answers an empty
+  combination with `NoRecordsFound`.
 - `list_dataflows` searches dataset IDs, names and descriptions only. Places and categories
-  inside a dataset are not searched, so "population melbourne" finds nothing.
+  inside a dataset are not searched, so "population melbourne" finds nothing. Search those with
+  `describe_dataset`.
 - Only SDMX-JSON data is returned. `ABSApiClient` can also fetch CSV and XML, but the
   tools do not use it for data queries.
 - The tests run against a local stub and a captured fixture, not the live API.
 
 ## Features
 
-The server currently exposes **two tools**:
+The server currently exposes **three tools**:
 
 - **`list_dataflows`** — finds ABS dataflows (`id`, `agencyID`, `version`, `name`, shortened
   `description`), served through the dataflow cache (refreshed from the ABS API when stale). Use it to find a valid `datasetId`.
   - `search` (optional): words to look for in the ID, name and description. Every word must appear.
   - `limit` (optional, default 20): the most dataflows to return. `count` always covers every match.
-- **`query_dataset`** — fetches an ABS dataset by id (e.g. `C21_G01_LGA`) and returns
+- **`describe_dataset`** — shows how a dataset can be filtered: its dimensions, the values that have
+  data, the period covered and the number of observations.
+  - `search` (optional): only list values with this code, or whose name contains every word.
+  - `limit` (optional, default 20): the most values to list for each dimension.
+- **`query_dataset`** — fetches an ABS dataset by id (e.g. `C21_G01_LGA`), or part of one, and returns
   the SDMX-JSON payload as both text and `structuredContent`, with a `resource_link`
   to the upstream URL.
+  - `key` (optional): one value per dimension, separated by dots, in the `keyFormat` order. Leave a
+    position empty for any value and use `+` for several, e.g. `3.10001.10.1+2.M`.
+  - `startPeriod`, `endPeriod` (optional): e.g. `2024`, `2024-Q1` or `2024-06`.
 
-Both tools declare a `title`, read-only annotations, and an `outputSchema`.
+All three tools declare a `title`, read-only annotations, and an `outputSchema`.
 
 Built on MCP protocol revision `2025-11-25` (SDK v2, legacy era) over stdio.
 
@@ -189,6 +210,7 @@ src/
 │   └── abs/
 │       ├── ABSApiClient.ts    # ABS API communication
 │       ├── DataFlowService.ts # Dataflow caching (backs list_dataflows)
+│       ├── describeDataset.ts # Dataset dimensions and values
 │       └── searchDataFlows.ts # Dataflow search and summaries
 ├── types/
 │   └── abs.ts                 # Type definitions, incl. the ABSError class
