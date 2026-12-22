@@ -7,8 +7,8 @@ needs no API key.
 
 What is technically interesting:
 
-- It speaks MCP over stdio, so stdout is the protocol channel. All logging goes to stderr,
-  and a test spawns the built server to guard that.
+- It speaks MCP over stdio, so stdout is the protocol channel. Logs go to stderr and
+  to files, never stdout, and a test spawns the built server to guard that.
 - The ABS dataflow list comes back as namespaced SDMX-ML. The server parses it into plain
   JSON and caches it on disk with a configurable refresh interval.
 - Both tools declare titles, read-only annotations and an `outputSchema`, and the
@@ -44,7 +44,6 @@ list_dataflows  {"limit": 3}                    (about 0.4 s with a cold cache)
      and territories and Australia, 2021 to 2031"
 
 query_dataset   {"datasetId": "ANA_AGG"}        (Australian National Accounts Key Aggregates)
-  isError: false
   sourceUrl: https://data.api.abs.gov.au/rest/data/ANA_AGG/all?format=json&dimensionAtObservation=AllDimensions
   data: SDMX-JSON, 24084 observations, 2.5 MB of text
   dimensions: MEASURE (7), DATA_ITEM (18), TSEST (3), REGION (1), FREQ (1), TIME_PERIOD (269)
@@ -68,6 +67,8 @@ protocol failure.
   lists them.
 - Only SDMX-JSON data is returned. `ABSApiClient` can also fetch CSV and XML, but the
   tools do not use it for data queries.
+- `ABS_REQUEST_TIMEOUT_MS` applies to the dataflow list only. `query_dataset` calls the API
+  without a timeout.
 - The tests run against a local stub and a captured fixture, not the live API.
 
 ## Features
@@ -95,7 +96,7 @@ Built on MCP protocol revision `2025-11-25` (SDK v2, legacy era) over stdio.
 | `ABS_LOG_DIR` | `<cwd>/logs` | Directory for log files |
 | `ABS_CACHE_FILE` | `<build>/../cache/dataflows.json` | Where the dataflow cache is written |
 | `ABS_CACHE_REFRESH_HOURS` | `24` | How long a cached dataflow list stays fresh |
-| `ABS_REQUEST_TIMEOUT_MS` | `30000` | Request timeout for ABS API calls |
+| `ABS_REQUEST_TIMEOUT_MS` | `30000` | Request timeout for fetching the dataflow list (not `query_dataset`) |
 
 The ABS Data API is open — the server needs **no API key or credentials**.
 
